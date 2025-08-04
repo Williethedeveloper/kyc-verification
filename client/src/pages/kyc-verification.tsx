@@ -354,7 +354,7 @@ export default function KYCVerification() {
                 <University className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-lg font-semibold text-neutral-900">SecureBank Nigeria</h1>
+                <h1 className="text-lg font-semibold text-neutral-900">Chota.ng</h1>
                 <p className="text-sm text-neutral-500">KYC Address Verification</p>
               </div>
             </div>

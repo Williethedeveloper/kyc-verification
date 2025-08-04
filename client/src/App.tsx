@@ -5,12 +5,13 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import KYCVerification from "@/pages/kyc-verification";
+import Home from "@/pages/home";
 
 function Router() {
   return (
     <Switch>
       <Route path="/verify" component={KYCVerification} />
-      <Route path="/" component={KYCVerification} />
+      <Route path="/" component={Home} />
       <Route component={NotFound} />
     </Switch>
   );

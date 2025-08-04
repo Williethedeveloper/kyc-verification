@@ -96,6 +96,32 @@ async function validateMeterNumber(meterNumber: string, company: string = "AEDC"
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Generate demo token for testing
+  app.post("/api/generate-demo-token", async (req, res) => {
+    try {
+      const { agentId = "demo-agent", customerEmail = "test@example.com" } = req.body;
+      
+      const token = `demo-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+      
+      const verificationToken = await storage.createVerificationToken({
+        token,
+        agentId,
+        customerEmail,
+        expiresAt,
+      });
+      
+      res.json({
+        token: verificationToken.token,
+        verificationLink: `${req.protocol}://${req.get('host')}/verify?token=${verificationToken.token}`,
+        expiresAt: verificationToken.expiresAt,
+      });
+    } catch (error) {
+      console.error("Demo token generation error:", error);
+      res.status(500).json({ message: "Failed to generate demo token" });
+    }
+  });
+
   // Validate verification token
   app.get("/api/verify-token/:token", async (req, res) => {
     try {

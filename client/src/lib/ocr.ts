@@ -17,7 +17,6 @@ class OCRService {
       this.worker = await createWorker("eng");
       await this.worker.setParameters({
         tessedit_char_whitelist: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-/",
-        tessedit_pageseg_mode: "6", // Uniform block of text
       });
       this.isInitialized = true;
     } catch (error) {
