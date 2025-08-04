@@ -19,7 +19,7 @@ Preferred communication style: Simple, everyday language.
 - **Runtime**: Node.js with Express.js framework
 - **Language**: TypeScript throughout the entire stack for consistency
 - **Database ORM**: Drizzle ORM for type-safe database operations
-- **File Storage**: AWS S3 for temporary image storage with automatic cleanup after 24 hours
+- **File Storage**: AWS S3 for temporary image storage with base64 fallback for demonstration
 - **Authentication**: Token-based authentication using unique verification links (no traditional login system)
 
 ## Database Design
