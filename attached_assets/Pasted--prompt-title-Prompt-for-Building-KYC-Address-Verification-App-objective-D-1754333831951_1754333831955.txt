@@ -1,0 +1,89 @@
+{
+  "prompt": {
+    "title": "Prompt for Building KYC Address Verification App",
+    "objective": "Develop a simple web-based application for KYC address verification workflows, enabling bank agents in Nigeria to onboard customers. The app allows customers to receive a unique link, upload a selfie, a residence photo, and a utility bill, with geocoding and validation using the Chota Meter Address API.",
+    "requirements": {
+      "workflow": {
+        "description": "Customer receives a unique link (e.g., via SMS/email) from a bank agent. The link opens an interface where the customer: Takes a selfie using the front camera of the device. Captures a photo of their residence using the back/standard camera. Uploads a photo of their utility bill using the back/standard camera. The app geocodes the residence photo, uses OCR to extract the meter number from the utility bill, cross-references it with the Chota Meter Address API, and notifies the agent of the verification result."
+      },
+      "features": [
+        "User authentication via a unique link token (no login required, link-based access).",
+        "Camera access triggered to capture images: front camera for selfie, back/standard camera for residence and utility bill photos.",
+        "OCR to extract the meter number from the captured utility bill image.",
+        "File upload integrated with camera capture for utility bill.",
+        "Geocoding using browser Geolocation API.",
+        "Integration with Chota Meter Address API for utility bill validation using the extracted meter number.",
+        "Real-time result display and submission to a database for agent access."
+      ],
+      "security": {
+        "description": "Use HTTPS for data encryption. Store images temporarily (delete after 24 hours). Comply with Nigeria Data Protection Regulation (NDPR) by obtaining consent and minimizing data retention."
+      }
+    },
+    "technology_stack": {
+      "frontend": "React.js with Tailwind CSS for a responsive UI",
+      "backend": "A server-side solution (e.g., Node.js with Express) for API calls and data processing",
+      "authentication": "Custom token via link, with flexibility to use API keys",
+      "storage": "Cloud storage service for temporary image uploads",
+      "database": "A NoSQL database to store verification results",
+      "geocoding": "Browser Geolocation API",
+      "ocr": "OCR library (e.g., Tesseract.js) for extracting meter number from utility bill image"
+    },
+    "chota_meter_address_api_details": {
+      "base_url": "https://metercheck.anadata.co/api",
+      "authentication": {
+        "default": {
+          "type": "Token-based (AES-256-CBC encrypted, 30-second expiry, single-use)",
+          "generate_token_production": "GET https://metercheck.anadata.co/api/generate-token",
+          "generate_token_sandbox": "GET https://metercheck.anadata.co/api/generate-sandbox-token",
+          "header": "Authorization: Bearer <ENCRYPTED_TOKEN>"
+        },
+        "flexible_option": "Support API key authentication (to be configured if provided by Chota)"
+      },
+      "endpoint_for_validation": {
+        "url": "GET https://metercheck.anadata.co/api/v1/utility/meter-info",
+        "query_parameters": {
+          "meter_number": "required (extracted via OCR from utility bill)",
+          "company": "required"
+        },
+        "response_model": "{\"meter_number\": \"string\", \"customer_name\": \"string\", \"customer_address\": \"string\", ...}"
+      },
+      "rate_limiting": "100 requests/minute (production), 1000 requests/minute (sandbox)",
+      "error_handling": "Support HTTP codes (400, 401, 422, 500) and sandbox error scenarios (e.g., meter not found)"
+    },
+    "implementation_steps": [
+      {
+        "step": "Set Up Project",
+        "description": "Create a new React app using create-react-app. Install dependencies: npm install axios tailwindcss tesseract.js."
+      },
+      {
+        "step": "Develop Frontend",
+        "description": "Build a single-page interface with sections for selfie, residence photo, and utility bill capture using <input type=\"file\" capture=\"camera\"> with capture=\"user\" for selfie (front camera) and capture=\"environment\" for residence and utility bill (back/standard camera). Use Tailwind CSS for styling (e.g., bg-gray-100, p-4)."
+      },
+      {
+        "step": "Implement Workflow",
+        "description": "On page load, validate the unique link token (or API key if configured). Use navigator.geolocation.getCurrentPosition to geocode the residence photo location. Trigger device camera for image capture: front camera for selfie, back/standard camera for residence and utility bill. Upload images to a cloud storage service and retrieve public URLs. Use Tesseract.js to perform OCR on the utility bill image to extract the meter number. Call the Chota Meter Address API via a server-side solution: Default: Generate a token, include in Authorization: Bearer <TOKEN>, and query GET https://metercheck.anadata.co/api/v1/utility/meter-info?meter_number=<extracted_meter_number>&company=AEDC. Flexible: If API key is provided, use Authorization: Bearer <API_KEY> instead. Validate response (e.g., check customer_address match). Display the result (e.g., 'Verification Successful' or 'Failed') and save all data (selfie URL, residence URL, utility URL, geocode, result) to a NoSQL database under a node for the agent."
+      },
+      {
+        "step": "Configure Backend",
+        "description": "Create a server-side function to handle API calls and data storage: Triggered by HTTP request from the frontend. Processes image uploads, performs OCR if needed, generates tokens or uses API keys, and calls Chota API. Schedules deletion of images after 24 hours."
+      },
+      {
+        "step": "Deploy and Test",
+        "description": "Deploy to a hosting service with HTTPS enabled. Test on mobile browsers (Chrome, Safari) for camera functionality and OCR accuracy. Simulate 1,000 verifications in sandbox mode to estimate N60,000 API cost. Ensure NDPR compliance with a consent checkbox."
+      }
+    ],
+    "output": {
+      "description": "A fully functional web app with source code including: index.html or App.js for the React frontend. Server-side code (e.g., index.js for Node.js) for API and data handling. Configuration files for the chosen environment.",
+      "documentation": "Setup and usage, including Chota API integration (token or API key) and agent access instructions."
+    },
+    "example_data_structure": {
+      "nosql_database": "/verifications/{agentId}/{verificationId}\n  selfieUrl: \"https://storage.service.com/...\"\n  residenceUrl: \"https://storage.service.com/...\"\n  utilityUrl: \"https://storage.service.com/...\"\n  geocode: { lat: 6.5244, lng: 3.3792 }\n  result: true\n  timestamp: \"2025-08-04T18:08:00Z\""
+    },
+    "notes": [
+      "Replace <ENCRYPTED_TOKEN> or <API_KEY> with actual credentials from Chota.",
+      "Allow configuration in environment variables to switch between token-based and API key authentication.",
+      "Test sandbox endpoints (/v1/sandbox/utility/meter-info) with sample meter numbers (e.g., \"123\") and error scenarios."
+    ],
+    "timestamp": "2025-08-04T18:08:00+01:00"
+  }
+}
