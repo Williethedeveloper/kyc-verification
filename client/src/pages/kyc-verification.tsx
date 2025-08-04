@@ -197,7 +197,11 @@ export default function KYCVerification() {
       // Update verification state with the uploaded image URLs
       if (result.verification) {
         setVerification(result.verification);
-        updateStepFromVerification(result.verification);
+        // Update captured images to show the uploaded URLs
+        const stepType = currentStep === 1 ? "selfie" : currentStep === 2 ? "residence" : "utility";
+        if (result.verification[`${stepType}Url`]) {
+          setCapturedImages(prev => ({ ...prev, [stepType]: result.verification[`${stepType}Url`] }));
+        }
       }
       
       toast({
