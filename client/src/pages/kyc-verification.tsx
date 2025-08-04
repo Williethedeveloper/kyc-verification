@@ -192,7 +192,13 @@ export default function KYCVerification() {
       formData.append(stepType, blob, `${stepType}.jpg`);
       formData.append("verificationId", verification.id);
 
-      await kycApi.uploadImages(formData);
+      const result = await kycApi.uploadImages(formData);
+      
+      // Update verification state with the uploaded image URLs
+      if (result.verification) {
+        setVerification(result.verification);
+        updateStepFromVerification(result.verification);
+      }
       
       toast({
         title: "Upload Successful",
