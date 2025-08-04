@@ -57,7 +57,15 @@ export function CameraCapture({
   };
 
   const handleCapturePhoto = async () => {
-    const blob = await capturePhoto();
+    console.log("Capturing photo...", {
+      hasStream: !!stream,
+      hasVideoRef: !!videoRef.current,
+      videoReadyState: videoRef.current?.readyState,
+      videoWidth: videoRef.current?.videoWidth,
+      videoHeight: videoRef.current?.videoHeight,
+    });
+    
+    const blob = await capturePhoto(videoRef.current || undefined);
     if (blob) {
       onCapture(blob);
     }

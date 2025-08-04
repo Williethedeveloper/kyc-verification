@@ -6,7 +6,7 @@ export interface CameraHook {
   error: string | null;
   startCamera: (facingMode?: "user" | "environment") => Promise<void>;
   stopCamera: () => void;
-  capturePhoto: () => Promise<Blob | null>;
+  capturePhoto: (videoElement?: HTMLVideoElement) => Promise<Blob | null>;
   switchCamera: () => Promise<void>;
 }
 
@@ -63,14 +63,37 @@ export function useCamera(): CameraHook {
     }
   }, [stream]);
 
-  const capturePhoto = useCallback(async (): Promise<Blob | null> => {
-    if (!stream || !videoRef.current) {
+  const capturePhoto = useCallback(async (videoElement?: HTMLVideoElement): Promise<Blob | null> => {
+    if (!stream) {
       setError("Camera not available");
       return null;
     }
 
+    // Use provided video element or the ref
+    const video = videoElement || videoRef.current;
+    if (!video) {
+      setError("Video element not found");
+      return null;
+    }
+
+    // Wait for video to be ready
+    if (video.readyState < 2) {
+      await new Promise((resolve) => {
+        const handleLoadedData = () => {
+          video.removeEventListener('loadeddata', handleLoadedData);
+          resolve(void 0);
+        };
+        video.addEventListener('loadeddata', handleLoadedData);
+      });
+    }
+
+    // Check if video has dimensions
+    if (video.videoWidth === 0 || video.videoHeight === 0) {
+      setError("Video not ready for capture");
+      return null;
+    }
+
     try {
-      const video = videoRef.current;
       const canvas = document.createElement("canvas");
       const context = canvas.getContext("2d");
 
